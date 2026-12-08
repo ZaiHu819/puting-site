@@ -1,4 +1,4 @@
-# PUTING 谱面查询站点（v2.1.0）
+# PUTING 谱面查询站点
 
 正式网址：**https://www.puting-strike.com/pumian**
 数据基础：《PUTING曲目信息.xlsx》（难度定数以单元格数值为准）、《PUTING相关技术规格.docx》与 9 份 PUTING Update 更新文档。
