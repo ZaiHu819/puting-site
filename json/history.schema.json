@@ -1,0 +1,22 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "PUTING 更新历史（data/更新历史说明文档/history.json）",
+  "type": "object",
+  "required": ["versions"],
+  "properties": {
+    "versions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["version", "title"],
+        "properties": {
+          "version": { "type": "string", "description": "版本号，如 2.1.0" },
+          "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "发布日期" },
+          "title": { "type": "string", "description": "本次更新主题" },
+          "items": { "type": "array", "items": { "type": "string" }, "description": "更新条目列表" },
+          "notes": { "type": "string", "description": "备注（可选）" }
+        }
+      }
+    }
+  }
+}

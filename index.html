@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="canonical" href="https://www.puting-strike.com/pumian">
+<title>PUTING · 曲目难度查询</title>
+<!-- 数据文件预加载（发布打包时随依赖一并收录；加载失败时自动使用 js/data-fallback.js 内置数据） -->
+<link rel="preload" href="data/谱面/tracks.json" as="fetch">
+<link rel="preload" href="data/技术规格/specs.json" as="fetch">
+<link rel="preload" href="data/更新历史说明文档/history.json" as="fetch">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<!-- ===== 吸顶导航 ===== -->
+<header>
+  <div class="wrap">
+    <div class="hd">
+      <a class="brand" href="#/query"><span class="logo">PUTING</span><span class="sub" id="brandSub">收录曲目 · 谱面难度查询</span></a>
+      <div class="hd-actions">
+        <button class="btn primary q-only desk-only" id="btnMgr" type="button"><span>修改和更新数据</span></button>
+        <button class="btn q-only desk-only" id="btnExportXlsx" type="button"><span>导出数据</span></button>
+        <div class="menu-wrap q-only desk-only">
+          <button class="btn" id="btnTpl" type="button"><span>下载/获取模板</span><span class="caret">▾</span></button>
+          <div class="menu hidden" id="tplMenu">
+            <button type="button" data-tpl="xlsx"><span>XLSX 模板（推荐）</span></button>
+            <button type="button" data-tpl="csv"><span>CSV 模板</span></button>
+            <button type="button" data-tpl="json"><span>JSON 模板</span></button>
+          </div>
+        </div>
+        <button class="btn q-only desk-only" id="btnExportJson" type="button"><span>导出JSON</span></button>
+        <a class="btn q-only navlink" id="navSpecs" href="#/specs"><span>技术规格</span></a>
+        <a class="btn q-only navlink" id="navHistory" href="#/history"><span>更新历史</span></a>
+        <div class="menu-wrap q-only mob-only">
+          <button class="btn" id="btnMobMenu" type="button"><span>数据</span><span class="caret">▾</span></button>
+          <div class="menu hidden" id="mobMenu">
+            <button type="button" data-mact="mgr"><span>修改和更新数据</span></button>
+            <button type="button" data-mact="xlsx"><span>导出数据（XLSX）</span></button>
+            <button type="button" data-mact="json"><span>导出JSON</span></button>
+            <button type="button" data-mact="tpl-xlsx"><span>下载 XLSX 模板</span></button>
+            <button type="button" data-mact="tpl-csv"><span>下载 CSV 模板</span></button>
+            <button type="button" data-mact="tpl-json"><span>下载 JSON 模板</span></button>
+          </div>
+        </div>
+        <a class="btn s-only" href="#/query"><span>← 返回谱面查询</span></a>
+      </div>
+    </div>
+    <div class="toolbar q-only" id="toolbar">
+      <label class="search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
+        <input id="q" type="search" placeholder="搜索曲目或曲师…" autocomplete="off">
+      </label>
+      <div class="seg" id="seg">
+        <button type="button" data-f="all" class="on"><span>全部</span></button>
+        <button type="button" data-f="original"><span>Original</span></button>
+        <button type="button" data-f="licensed"><span>发行版权</span></button>
+        <button type="button" data-f="spe"><span>SPE</span></button>
+        <button type="button" data-f="tutorial"><span>教学关</span></button>
+      </div>
+      <label class="switch-wrap"><span class="sw-label">显示已过期</span><span class="switch"><input type="checkbox" id="showDead" checked><span class="knob"></span></span></label>
+      <span class="count" id="count"></span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ===== 视图：谱面查询 ===== -->
+  <div id="viewQuery">
+    <div class="stats" id="stats"></div>
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th data-key="n" title="按序号排序"><span>序号</span><span class="arrow"></span></th>
+            <th data-key="t" title="按曲目名称排序"><span>曲目</span><span class="arrow"></span></th>
+            <th data-key="a" title="按曲师排序"><span>曲师</span><span class="arrow"></span></th>
+            <th data-key="ez" title="Easy · 按内部定数排序"><span>EZ</span><span class="arrow"></span></th>
+            <th data-key="hd" title="Hard · 按内部定数排序"><span>HD</span><span class="arrow"></span></th>
+            <th data-key="ivd" title="Invaded · 按内部定数排序"><span>IVD</span><span class="arrow"></span></th>
+            <th data-key="byd" title="Beyond · 按内部定数排序"><span>BYD</span><span class="arrow"></span></th>
+            <th data-key="l" title="任意连续 30s 完成度低于该值将被 DATA LOST 踢出游玩"><span>DATALOST 下限</span><span class="arrow"></span></th>
+            <th data-key="s" title="按曲目时长排序"><span>时长</span><span class="arrow"></span></th>
+            <th class="c-x"><span></span></th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <footer>
+      <span id="src"></span><br>
+      <span>难度定数以《PUTING曲目信息.xlsx》单元格数值为准（描述文字可能未同步）；ⁱ 为原表保留标记。类别标签仅标注文档已定义者：黄底 = PUTING® Original，蓝底 = 发行公司版权。点击行可展开谱面特点；版权过期或失效曲目变灰保留展示。</span><br>
+      <span>网页端修改与导入的数据保存在本浏览器中；正式更新请导出后替换服务器 data/ 对应文件（见 README）。正式站点：<a href="https://www.puting-strike.com/pumian">www.puting-strike.com/pumian</a></span>
+    </footer>
+  </div>
+
+  <!-- ===== 视图：技术规格（由 js/specs.js 依据 data/技术规格/specs.json 渲染） ===== -->
+  <div id="viewSpecs" hidden>
+    <article class="specs" id="specsBody"></article>
+  </div>
+
+  <!-- ===== 视图：更新历史（由 js/history.js 依据 data/更新历史说明文档/history.json 渲染） ===== -->
+  <div id="viewHistory" hidden>
+    <div class="page-head">
+      <div class="page-title"><span class="h1">更新历史</span><span class="lead">版本更新说明 · 可在网页端新增、修改、删除</span></div>
+      <div class="page-actions">
+        <button class="btn primary" id="btnHistAdd" type="button"><span>＋ 新增版本</span></button>
+        <button class="btn" id="btnHistExport" type="button"><span>导出JSON</span></button>
+        <label class="btn file-btn"><input type="file" id="histImportFile" accept=".json,application/json"><span>导入JSON</span></label>
+        <button class="btn" id="btnHistReset" type="button"><span>恢复内置</span></button>
+      </div>
+    </div>
+    <div id="histBody"></div>
+    <a class="btn back-link" href="#/query"><span>← 返回谱面查询</span></a>
+  </div>
+</main>
+
+<!-- ===== 弹窗：修改和更新数据 ===== -->
+<div class="overlay hidden" id="mgrOverlay">
+  <div class="modal wide" role="dialog" aria-modal="true" aria-label="修改和更新数据">
+    <div class="m-head"><span class="m-title">修改和更新数据</span><button class="m-close" id="mgrClose" type="button" aria-label="关闭"><span>✕</span></button></div>
+    <div class="tabs" id="mgrTabs">
+      <button type="button" data-tab="edit" class="on"><span>编辑曲目</span></button>
+      <button type="button" data-tab="import"><span>导入文件</span></button>
+      <button type="button" data-tab="logs"><span>操作日志</span></button>
+    </div>
+
+    <div id="tabEdit">
+      <div class="edit-toolbar">
+        <label class="search"><input id="mgrQ" type="search" placeholder="搜索要编辑的曲目…" autocomplete="off"></label>
+        <button class="btn primary mini" id="btnAdd" type="button"><span>＋ 追加新曲目</span></button>
+      </div>
+      <div class="tracklist" id="tracklist"></div>
+      <div class="m-foot">
+        <button class="link-danger" id="btnReset" type="button"><span>恢复内置曲目数据</span></button>
+        <span class="m-status" id="mgrStatus"></span>
+      </div>
+    </div>
+
+    <div id="tabImport" hidden>
+      <span class="m-desc">支持 XLSX / CSV / JSON。列顺序：序号 / 曲目名称 / 曲师 / EZ / HD / IVD / BYD / DATALOST下限 / 时长 / 核心谱面特点 / 类别 / 有效期 / 失效标记（后三列可省略，省略时合并模式保留原设置）。定数写法与原表一致，如「16+（16.8（3D）」，无档位填「\」或留空。模板可从顶栏「下载/获取模板」获取。</span>
+      <label class="filepick"><input type="file" id="file2" accept=".xlsx,.xls,.csv,.json,application/json,text/csv,text/plain"><span id="filelabel2">选择文件…</span></label>
+      <div class="modes">
+        <label><input type="radio" name="mode2" value="merge" checked><span>合并更新：同序号覆盖，新序号追加</span></label>
+        <label><input type="radio" name="mode2" value="replace"><span>完全替换：以导入文件为准</span></label>
+      </div>
+      <span class="m-status" id="mstatus2"></span>
+      <div class="m-actions"><button class="btn primary" id="mapply2" type="button" disabled><span>导入</span></button></div>
+    </div>
+
+    <div id="tabLogs" hidden>
+      <div class="log-toolbar">
+        <label class="mini-field"><span>时间范围</span><select id="logRange"><option value="7">近 7 天</option><option value="30" selected>近 1 个月</option><option value="all">全部</option></select></label>
+        <label class="mini-field"><span>类型</span><select id="logType"><option value="all">全部</option></select></label>
+        <span class="count" id="logCount"></span>
+      </div>
+      <div class="loglist" id="logList"></div>
+      <div class="m-foot">
+        <button class="link-danger" id="btnLogClear" type="button"><span>清空日志</span></button>
+        <div class="m-actions">
+          <button class="btn mini" id="btnLogExportCsv" type="button"><span>导出 CSV</span></button>
+          <button class="btn mini" id="btnLogExportJson" type="button"><span>导出 JSON（存档至 record/）</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div id="editor" hidden>
+      <div class="form-grid">
+        <div class="field"><label for="edNo">序号</label><input id="edNo" type="number" min="1" step="1"></div>
+        <div class="field span2"><label for="edTitle">曲目名称</label><input id="edTitle" type="text"></div>
+        <div class="field"><label for="edCat">类别</label><select id="edCat"><option value="">未标注</option><option value="original">Original</option><option value="licensed">发行版权</option><option value="tutorial">教学关</option></select></div>
+        <div class="field span2"><label for="edArtist">曲师</label><input id="edArtist" type="text"></div>
+        <div class="field"><label for="edDur">时长（mm:ss）</label><input id="edDur" type="text" placeholder="如 02:46"></div>
+        <div class="field"><label for="edLost">DATALOST 下限（%）</label><input id="edLost" type="number" min="0" max="100" placeholder="留空 = 无"></div>
+        <div class="field"><label for="edEZ">EZ</label><input id="edEZ" type="text" placeholder="如 7（7.5）"></div>
+        <div class="field"><label for="edHD">HD</label><input id="edHD" type="text" placeholder="如 14（14.0）"></div>
+        <div class="field"><label for="edIVD">IVD</label><input id="edIVD" type="text" placeholder="如 16+（16.8（3D）"></div>
+        <div class="field"><label for="edBYD">BYD</label><input id="edBYD" type="text" placeholder="留空 = 无此档位"></div>
+        <div class="field span2"><label for="edExp">有效期（过期后自动变灰，仍展示）</label><input id="edExp" type="date"><span class="hint">留空 = 长期有效</span></div>
+        <div class="field span2"><label class="check-line"><input id="edOff" type="checkbox"><span>直接标记为已失效（曲目下架等）</span></label></div>
+        <div class="field span4"><label for="edFeat">核心谱面特点</label><textarea id="edFeat"></textarea></div>
+      </div>
+      <span class="m-status" id="edStatus"></span>
+      <div class="m-actions">
+        <button class="link-danger" id="btnDel" type="button"><span>删除此曲目</span></button>
+        <span class="spacer"></span>
+        <button class="btn" id="edCancel" type="button"><span>取消</span></button>
+        <button class="btn primary" id="edSave" type="button"><span>保存</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 弹窗：编辑更新历史版本 ===== -->
+<div class="overlay hidden" id="histOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="编辑版本更新说明">
+    <div class="m-head"><span class="m-title" id="hfTitleHead">新增版本</span><button class="m-close" id="histClose" type="button" aria-label="关闭"><span>✕</span></button></div>
+    <div class="form-grid two">
+      <div class="field"><label for="hfVersion">版本号</label><input id="hfVersion" type="text" placeholder="如 2.1.0"></div>
+      <div class="field"><label for="hfDate">日期</label><input id="hfDate" type="date"></div>
+      <div class="field span2"><label for="hfTitle">标题</label><input id="hfTitle" type="text" placeholder="本次更新主题"></div>
+      <div class="field span2"><label for="hfItems">更新条目（每行一条）</label><textarea id="hfItems" placeholder="新增…&#10;优化…&#10;修复…"></textarea></div>
+      <div class="field span2"><label for="hfNotes">备注（可选）</label><input id="hfNotes" type="text"></div>
+    </div>
+    <span class="m-status" id="hfStatus"></span>
+    <div class="m-actions">
+      <button class="btn" id="hfCancel" type="button"><span>取消</span></button>
+      <button class="btn primary" id="hfSave" type="button"><span>保存</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 脚本（按依赖顺序加载；均为原生 JS，无构建工具） ===== -->
+<script src="js/lib/xlsx.full.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/data-fallback.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/store.js"></script>
+<script src="js/logs.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/specs.js"></script>
+<script src="js/history.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "PUTING 曲目数据（data/谱面/tracks.json）",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["n", "t", "d"],
+    "properties": {
+      "n": { "type": "integer", "minimum": 1, "description": "序号（唯一）" },
+      "t": { "type": "string", "description": "曲目名称" },
+      "a": { "type": "string", "description": "曲师" },
+      "d": {
+        "type": "array", "minItems": 4, "maxItems": 4,
+        "items": { "type": "string" },
+        "description": "EZ/HD/IVD/BYD 定数单元格原文，如「16+（16.8（3D）」；无档位为空串或「\\」；SPE 前缀表示特殊档位；「Lv. 1-6 分段」为教学关"
+      },
+      "l": { "type": ["number", "null"], "description": "DATALOST 下限（%），null = 无" },
+      "s": { "type": ["number", "null"], "description": "时长（秒）" },
+      "f": { "type": "string", "description": "核心谱面特点" },
+      "c": { "type": ["string", "null"], "enum": ["original", "licensed", "tutorial", null], "description": "类别：黄底 Original / 蓝底发行版权 / 教学关；未定义留 null" },
+      "exp": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "有效期截止日，过期自动变灰仍展示；null = 长期有效" },
+      "off": { "type": "boolean", "description": "直接标记失效（下架等）" }
+    }
+  }
+}

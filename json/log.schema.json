@@ -1,0 +1,24 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "PUTING 操作日志导出（record/ 存档格式）",
+  "type": "object",
+  "required": ["entries"],
+  "properties": {
+    "exportedAt": { "type": "string", "description": "导出时间（ISO 8601）" },
+    "range": { "type": "string", "description": "导出时的时间范围筛选：7 / 30 / all" },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["ts", "type"],
+        "properties": {
+          "id": { "type": "string" },
+          "ts": { "type": "string", "description": "动作时间（ISO 8601）" },
+          "type": { "type": "string", "description": "track.add / track.edit / track.delete / data.import / data.reset / data.export / history.add / history.edit / history.delete / history.import / history.reset / log.clear / log.export" },
+          "target": { "type": "string", "description": "操作对象" },
+          "detail": { "type": "string", "description": "详情" }
+        }
+      }
+    }
+  }
+}
